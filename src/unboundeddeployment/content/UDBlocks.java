@@ -27,7 +27,7 @@ public class UDBlocks {
             // for testing uncomment
             // requirements(Category.effect, new ItemStack[0]);
 
-            unitType = UnitTypes.gamma;
+            unitType = UnitTypes.delta;
             size = 5;
             health = 6000;
             itemCapacity = 13000;
@@ -57,7 +57,7 @@ public class UDBlocks {
                 Items.phaseFabric, 10000, 
                 Items.surgeAlloy, 10000));
 
-            unitType = UnitTypes.gamma;
+            unitType = UnitTypes.omega;
             size = 6;
             health = 8000;
             itemCapacity = 18000;
@@ -86,7 +86,9 @@ public class UDBlocks {
                 mindustry.content.Items.surgeAlloy, 32500
             ), () -> {});
             parentNode.children.add(centrumNode);
-
+        }
+        var parentNode = TechTree.all.find(nodes -> nodes.content == mindustry.content.Blocks.coreCentrum);
+        if(parentNode != null) {
             var quarkNode = TechTree.node(coreQuark, ItemStack.with(
                 mindustry.content.Items.copper, 60000,
                 mindustry.content.Items.lead, 60000,
@@ -97,6 +99,7 @@ public class UDBlocks {
                 mindustry.content.Items.surgeAlloy, 50000
             ), () -> {});
             parentNode.children.add(quarkNode);
+        
         }
     }
 }
