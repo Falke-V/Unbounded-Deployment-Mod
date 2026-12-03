@@ -6,6 +6,7 @@ import mindustry.game.Team;
 import mindustry.world.Block;
 import mindustry.world.Tile;
 import mindustry.world.blocks.storage.CoreBlock;
+import unboundeddeployment.content.UDBlocks;
 
 // class for cores with custom deployment schematic size limit
 public class UDCoreBlock extends CoreBlock {
@@ -19,10 +20,10 @@ public class UDCoreBlock extends CoreBlock {
     @Override
     public boolean canPlaceOn(Tile tile, Team team, int rotation) {
         if (tile.build != null) {
-            if (tile.build.block == mindustry.content.Blocks.coreNucleus) {
-                return true;
-            }
-        }
+             if (tile.build.block == mindustry.content.Blocks.coreNucleus || tile.build.block == UDBlocks.coreCentrum) {
+                 return true;
+             }
+         }
         return super.canPlaceOn(tile, team, rotation);
     }
 
