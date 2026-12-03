@@ -2,7 +2,7 @@
 
 Adds new Serpulo campaign core(s) with greater available deployment scheme sizes (no longer 15x15 maximum).  
 Current list of new core(s) and characteristics:
-
+ 
 | Name | Centrum | Quark |
 | :--- | :--- | :--- |
 | **Size** | 5x5 | 6x6 |
