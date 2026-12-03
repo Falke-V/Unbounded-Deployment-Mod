@@ -11,7 +11,7 @@ import mindustry.world.Block;
 import unboundeddeployment.content.blocks.UDCoreBlock;
 
 public class UDBlocks {
-    public static Block coreCentrum;
+    public static Block coreCentrum, coreQuark;
 
     public static void load() {
         coreCentrum = new UDCoreBlock("core-centrum") {{
@@ -45,6 +45,30 @@ public class UDBlocks {
             // for testing uncomment
             // alwaysUnlocked = true;
         }};
+        
+        coreQuark = new UDCoreBlock("core-quark") {{
+            // Shadow-neo-neo time
+            requirements(Category.effect, ItemStack.with(
+                Items.copper, 10000,
+                Items.lead, 10000, 
+                Items.silicon, 10000, 
+                Items.thorium, 10000, 
+                Items.plastanium, 10000, 
+                Items.phaseFabric, 10000, 
+                Items.surgeAlloy, 10000));
+
+            unitType = UnitTypes.gamma;
+            size = 6;
+            health = 8000;
+            itemCapacity = 18000;
+            thrusterLength = 40/4f;
+
+            unitCapModifier = 30;
+            shownPlanets.add(Planets.serpulo);
+
+            ((UDCoreBlock)this).schematicLimit = 20; 
+
+        }};
     }
 
     // for testing comment
@@ -62,6 +86,17 @@ public class UDBlocks {
                 mindustry.content.Items.surgeAlloy, 32500
             ), () -> {});
             parentNode.children.add(centrumNode);
+
+            var quarkNode = TechTree.node(coreQuark, ItemStack.with(
+                mindustry.content.Items.copper, 60000,
+                mindustry.content.Items.lead, 60000,
+                mindustry.content.Items.silicon, 50000,
+                mindustry.content.Items.thorium, 50000,
+                mindustry.content.Items.plastanium, 50000,
+                mindustry.content.Items.phaseFabric, 50000,
+                mindustry.content.Items.surgeAlloy, 50000
+            ), () -> {});
+            parentNode.children.add(quarkNode);
         }
     }
 }
