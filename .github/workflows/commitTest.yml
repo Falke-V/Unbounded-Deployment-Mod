@@ -25,4 +25,5 @@ jobs:
       with:
         archive: false
         name: ${{ github.event.repository.name }}
-        path: build/libs/*.jar
+        path: build/libs/Unbounded-Deployment-Mod.jar
+
