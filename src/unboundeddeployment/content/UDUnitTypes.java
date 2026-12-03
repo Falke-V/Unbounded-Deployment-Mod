@@ -14,11 +14,11 @@ import unboundeddeployment.content.type.UDUnitType;
 
 public class UDUnitTypes{
     
-    public static UnitType delta;
+    public static UnitType omega;
     
     public static void load(){
         //region core
-        delta = new UDUnitType("delta"){{
+        omega = new UDUnitType("omega"){{
             controller = u -> u.team.isAI() ? new BuilderAI(true, 400f) : new CommandAI();
             isEnemy = false;
 
