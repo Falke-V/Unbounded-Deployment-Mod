@@ -33,11 +33,11 @@ public class UDBlocks {
             itemCapacity = 13000;
             thrusterLength = 40/4f;
 
-            unitCapModifier = 24;
+            unitCapModifier = 28;
             shownPlanets.add(Planets.serpulo);
 
             // main new mechanic parameter
-            ((UDCoreBlock)this).schematicLimit = 19; 
+            ((UDCoreBlock)this).schematicLimit = 17; 
 
             // for testing comment
             // researchCostMultiplier = 4f;
@@ -63,7 +63,7 @@ public class UDBlocks {
             itemCapacity = 18000;
             thrusterLength = 40/4f;
 
-            unitCapModifier = 30;
+            unitCapModifier = 32;
             shownPlanets.add(Planets.serpulo);
 
             ((UDCoreBlock)this).schematicLimit = 20; 
