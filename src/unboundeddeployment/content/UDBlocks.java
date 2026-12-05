@@ -57,7 +57,7 @@ public class UDBlocks {
                 Items.phaseFabric, 10000, 
                 Items.surgeAlloy, 10000));
 
-            unitType = UnitTypes.omega;
+            unitType = UnitTypes.delta;
             size = 6;
             health = 8000;
             itemCapacity = 18000;
