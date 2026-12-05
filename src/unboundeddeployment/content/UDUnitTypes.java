@@ -15,6 +15,7 @@ import unboundeddeployment.content.type.UDUnitType;
 public class UDUnitTypes{
     
     public static UnitType delta;
+    public static UnitType omega;
     
     public static void load(){
         //region core
@@ -95,11 +96,7 @@ public class UDUnitTypes{
                 }};
             }});
         }};
-    }
-
-    public static UnitType omega;
     
-    public static void load(){
         //region core
         omega = new UDUnitType("omega"){{
             controller = u -> u.team.isAI() ? new BuilderAI(true, 400f) : new CommandAI();
