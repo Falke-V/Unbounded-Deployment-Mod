@@ -6,9 +6,9 @@ Current list of new core(s) and characteristics:
 | Name | Centrum | Quark |
 | :--- | :--- | :--- |
 | **Size** | 5x5 | 6x6 |
-| **Capacity** | 13 000 | 18 000 |
+| **Capacity** | 15 000 | 18 000 |
 | **Unit Limit** | +28 | +32 |
-| **Core Unit** | Gamma | ??? |
+| **Core Unit** | Gamma | Omega |
 | **Size of scheme** | 17х17 | 20x20 |
 
 (new cores in development)
