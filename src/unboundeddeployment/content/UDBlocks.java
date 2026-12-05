@@ -9,6 +9,7 @@ import mindustry.content.TechTree;
 import mindustry.content.Planets;
 import mindustry.world.Block;
 import unboundeddeployment.content.blocks.UDCoreBlock;
+import unboundeddeployment.content.UDUnitTypes;
 
 public class UDBlocks {
     public static Block coreCentrum, coreQuark;
@@ -27,10 +28,10 @@ public class UDBlocks {
             // for testing uncomment
             // requirements(Category.effect, new ItemStack[0]);
 
-            unitType = UnitTypes.delta;
+            unitType = UDUnitTypes.delta;
             size = 5;
             health = 6000;
-            itemCapacity = 13000;
+            itemCapacity = 15000;
             thrusterLength = 40/4f;
 
             unitCapModifier = 28;
