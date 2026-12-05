@@ -58,7 +58,7 @@ public class UDBlocks {
                 Items.phaseFabric, 10000, 
                 Items.surgeAlloy, 10000));
 
-            unitType = UnitTypes.delta;
+            unitType = UDUnitTypes.delta;
             size = 6;
             health = 8000;
             itemCapacity = 18000;
@@ -88,7 +88,7 @@ public class UDBlocks {
             ), () -> {});
             parentNode.children.add(centrumNode);
         }
-        var parentNode = TechTree.all.find(nodes -> nodes.content == mindustry.content.Blocks.coreCentrum);
+        parentNode = TechTree.all.find(nodes -> nodes.content == UDBlocks.coreCentrum);
         if(parentNode != null) {
             var quarkNode = TechTree.node(coreQuark, ItemStack.with(
                 mindustry.content.Items.copper, 60000,
