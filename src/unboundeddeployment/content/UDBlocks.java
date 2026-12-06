@@ -10,9 +10,11 @@ import mindustry.content.Planets;
 import mindustry.world.Block;
 import unboundeddeployment.content.blocks.UDCoreBlock;
 import unboundeddeployment.content.UDUnitTypes;
+import unboundeddeployment.content.blocks.LiquidUnloader;
+
 
 public class UDBlocks {
-    public static Block coreCentrum, coreQuark;
+    public static Block coreCentrum, coreQuark, liquidUnloader;
 
     public static void load() {
         coreCentrum = new UDCoreBlock("core-centrum") {{
@@ -73,6 +75,17 @@ public class UDBlocks {
             liquidCapacity = 25000f;
 
         }};
+
+         liquidUnloader = new LiquidUnloader("liquid-unloader") {{
+             requirements(Category.liquid, ItemStack.with(
+                 Items.metaglass, 15,
+                 Items.silicon, 30,
+                 Items.titanium, 15
+             ));
+             speed = 10f; // 600 ед./сек (10 ед./тик)
+             shownPlanets.add(Planets.serpulo);
+         }};
+
     }
 
     // for testing comment
@@ -103,7 +116,16 @@ public class UDBlocks {
                 mindustry.content.Items.surgeAlloy, 50000
             ), () -> {});
             parentNode.children.add(quarkNode);
-        
         }
+        parentNode = TechTree.all.find(nodes -> nodes.content == mindustry.content.Blocks.liquidContainer);
+        if (parentNode != null) {
+            var liquidUnloaderNode = TechTree.node(liquidUnloader, ItemStack.with(
+                mindustry.content.Items.metaglass, 1500,
+                mindustry.content.Items.silicon, 1500,
+                mindustry.content.Items.titanium, 1200
+            ), () -> {});
+            parentNode.children.add(liquidUnloaderNode);
+        }
+
     }
 }
