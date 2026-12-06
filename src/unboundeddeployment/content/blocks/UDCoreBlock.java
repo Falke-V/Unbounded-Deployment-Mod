@@ -7,6 +7,11 @@ import mindustry.world.Block;
 import mindustry.world.Tile;
 import mindustry.world.blocks.storage.CoreBlock;
 import unboundeddeployment.content.UDBlocks;
+import arc.scene.Element;
+import arc.scene.ui.layout.Table;
+import mindustry.Vars;
+import mindustry.core.UI;
+import mindustry.ui.Styles;
 import mindustry.gen.Building;
 import mindustry.type.Liquid;
 
@@ -38,13 +43,68 @@ public class UDCoreBlock extends CoreBlock {
         return new TextureRegion[]{ region };
     }
 
-    
+        @Override
+    public void init() {
+        boolean keepLiquids = hasLiquids;
+        float cap = liquidCapacity;
+        super.init();
+        if (keepLiquids) {
+            hasLiquids = true;
+            liquidCapacity = cap;
+        }
+    }
 
-
-        public class UDCoreBuild extends CoreBuild {
+    public class UDCoreBuild extends CoreBuild {
         @Override
         public boolean acceptLiquid(Building source, Liquid liquid) {
-            return hasLiquids && liquids.get(liquid) < liquidCapacity;
+            return hasLiquids && liquids != null && liquids.get(liquid) < liquidCapacity;
+        }
+
+        @Override
+        public void handleLiquid(Building source, Liquid liquid, float amount) {
+            if (liquids != null) {
+                liquids.add(liquid, amount);
+            }
+        }
+
+        @Override
+        public void display(Table table) {
+            super.display(table);
+            if (!hasLiquids || liquids == null) return;
+
+            Table itemsTable = null;
+            for (Element child : table.getChildren()) {
+                if (child instanceof Table) {
+                    itemsTable = (Table) child;
+                }
+            }
+
+            Table liquidsCol = new Table();
+            for (Liquid liquid : Vars.content.liquids()) {
+                liquidsCol.stack(
+                    new Table(o -> {
+                        o.left();
+                        o.add(new arc.scene.ui.Image(liquid.uiIcon)).size(32f).scaling(arc.util.Scaling.fit);
+                    }),
+                    new Table(t -> {
+                        t.left().bottom();
+                        t.add(new arc.scene.ui.Label(() -> UI.formatAmount((long) liquids.get(liquid))))
+                         .style(Styles.outlineLabel)
+                         .fontScale(0.85f);
+                        t.pack();
+                    })
+                ).padRight(3f).padBottom(3f).visible(() -> liquids.get(liquid) > 0.01f);
+                liquidsCol.row();
+            }
+
+            if (itemsTable != null) {
+                table.add(liquidsCol).top().left().padLeft(3f);
+            } else {
+                table.row();
+                table.add(liquidsCol).left();
+            }
         }
     }
 }
+
+
