@@ -55,75 +55,42 @@ public class Main extends Mod {
 
 
         //ы
+        
+                    
         Events.on(ClientLoadEvent.class, e -> {
-            // Запускаем проверку каждый кадр через Events.run(Trigger.update), чтобы она НЕ стиралась при coreItems.rebuild()
-            arc.struct.ObjectSet<Liquid> usedLiquids = new arc.struct.ObjectSet<>();
-
-            Events.run(mindustry.game.EventType.Trigger.update, () -> {
-                if (!Vars.state.isGame() || Vars.ui.hudfrag == null || Vars.ui.hudfrag.coreItems == null) {
-                    usedLiquids.clear();
-                    return;
-                }
-
-                mindustry.ui.CoreItemsDisplay display = Vars.ui.hudfrag.coreItems;
-                CoreBuild core = Vars.player.team().core();
-
-                // Если в ядре появилась новая жидкость — запоминаем её и просим перерисовать
-                boolean addedNew = false;
-                if (core != null && core.block.hasLiquids && core.liquids != null) {
-                    for (Liquid liquid : Vars.content.liquids()) {
-                        if (core.liquids.get(liquid) > 0.01f && usedLiquids.add(liquid)) {
-                            addedNew = true;
-                        }
-                    }
-                } else if (usedLiquids.size > 0) {
-                    usedLiquids.clear();
-                }
-
-                // Если есть жидкости, но в display их еще нет (после родного rebuild()) — дописываем в конец!
-                if (usedLiquids.size > 0 && (addedNew || display.find("ud-liquid-mark") == null)) {
-                    // Удаляем старые ячейки жидкостей, если они были (на случай addedNew)
-                    arc.scene.Element old;
-                    while ((old = display.find("ud-liquid-mark")) != null) {
-                        old.remove();
-                    }
-
-                    display.background(Styles.black6);
-                    display.margin(4);
-
-                    // Считаем сколько предметов уже отрисовано (по 2 элемента на предмет: картинка + текст)
-                    int i = display.getChildren().size / 2;
-
-                    for (Liquid liquid : Vars.content.liquids()) {
-                        if (usedLiquids.contains(liquid)) {
-                            if (i > 0 && i % 3 == 0) { // На мобильном экране (как на скриншоте) 3 столбца
-                                display.row();
-                            }
-
-                            arc.scene.ui.Image img = display.image(liquid.uiIcon).size(Vars.iconSmall).padRight(3)
-                                .tooltip(t -> t.background(Styles.black6).margin(4f).add(liquid.localizedName).style(Styles.outlineLabel)).get();
-                            img.name = "ud-liquid-mark";
-
-                            arc.scene.ui.Label lbl = display.label(() -> {
-                                CoreBuild c = Vars.player.team().core();
-                                return (c == null || c.liquids == null) ? "0" : UI.formatAmount((long) c.liquids.get(liquid));
-                            }).padRight(3).minWidth(52f).left()
-                              .tooltip(t -> t.background(Styles.black6).margin(4f).label(() -> {
-                                  CoreBuild c = Vars.player.team().core();
-                                  return (c == null || c.liquids == null) ? "0" : (int) c.liquids.get(liquid) + "";
-                              }).style(Styles.outlineLabel)).get();
-                            lbl.name = "ud-liquid-mark";
-
-                            i++;
-                        }
-                    }
-                }
+            Core.app.post(() -> {
+                replaceCoreDisplay(Vars.ui.hudGroup);
             });
         });
+
 
 
         //ы
 
 
     }
+    private void replaceCoreDisplay(arc.scene.Group group) {
+        if (group == null) return;
+        for (arc.scene.Element child : group.getChildren().toArray()) {
+            if (child instanceof mindustry.ui.CoreItemsDisplay && !(child instanceof unboundeddeployment.ui.UDCoreItemsDisplay)) {
+                unboundeddeployment.ui.UDCoreItemsDisplay custom = new unboundeddeployment.ui.UDCoreItemsDisplay();
+                if (group instanceof Table) {
+                    arc.scene.ui.layout.Cell<?> cell = ((Table) group).getCell(child);
+                    if (cell != null) {
+                        cell.setElement(custom);
+                    }
+                } else {
+                    int idx = group.getChildren().indexOf(child, true);
+                    child.remove();
+                    group.addChildAt(idx, custom);
+                }
+                if (Vars.ui.hudfrag != null && Vars.ui.hudfrag.coreItems == child) {
+                    Vars.ui.hudfrag.coreItems = custom;
+                }
+            } else if (child instanceof arc.scene.Group) {
+                replaceCoreDisplay((arc.scene.Group) child);
+            }
+        }
+    }
+
 }
