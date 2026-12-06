@@ -43,7 +43,7 @@ public class UDCoreBlock extends CoreBlock {
         return new TextureRegion[]{ region };
     }
 
-        @Override
+    @Override
     public void init() {
         boolean keepLiquids = hasLiquids;
         float cap = liquidCapacity;
@@ -54,6 +54,13 @@ public class UDCoreBlock extends CoreBlock {
         }
     }
 
+    @Override
+    public void setBars() {
+        super.setBars();
+        removeBar("liquid");
+    }
+
+    
     public class UDCoreBuild extends CoreBuild {
         @Override
         public boolean acceptLiquid(Building source, Liquid liquid) {
@@ -67,11 +74,12 @@ public class UDCoreBlock extends CoreBlock {
             }
         }
 
-        @Override
+                @Override
         public void display(Table table) {
             super.display(table);
             if (!hasLiquids || liquids == null) return;
 
+            // Находим таблицу с предметами внутри всплывающего окна
             Table itemsTable = null;
             for (Element child : table.getChildren()) {
                 if (child instanceof Table) {
@@ -98,13 +106,19 @@ public class UDCoreBlock extends CoreBlock {
             }
 
             if (itemsTable != null) {
-                table.add(liquidsCol).top().left().padLeft(3f);
+                // Оборачиваем таблицу предметов и столбец жидкостей в один общий контейнер внутри ячейки
+                arc.scene.ui.layout.Cell<?> cell = table.getCell(itemsTable);
+                if (cell != null) {
+                    Table wrapper = new Table();
+                    wrapper.add(itemsTable).top().left();
+                    wrapper.add(liquidsCol).top().left().padLeft(3f);
+                    cell.setElement(wrapper);
+                }
             } else {
                 table.row();
                 table.add(liquidsCol).left();
             }
         }
+
     }
 }
-
-
