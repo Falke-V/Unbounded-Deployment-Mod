@@ -52,38 +52,51 @@ public class Main extends Mod {
         } catch (Exception e) {
             Log.err("error: ", e);
         }
+
+
                 Events.on(ClientLoadEvent.class, e -> {
-            Vars.ui.hudGroup.fill(t -> {
-                t.top().left();
-                t.marginTop(4f).marginLeft(4f);
-                t.visible(() -> Vars.ui.hudfrag.shown && Vars.state.isGame());
+            Core.app.post(() -> {
+                if (Vars.ui.hudfrag == null || Vars.ui.hudfrag.coreItems == null) return;
 
-                t.table(Styles.black6, liquidsTable -> {
-                    liquidsTable.margin(4f);
+                Table coreItems = Vars.ui.hudfrag.coreItems;
+                Table liquidsCol = new Table();
+                liquidsCol.top().left();
 
-                    liquidsTable.update(() -> {
+                for (Liquid liquid : Vars.content.liquids()) {
+                    liquidsCol.stack(
+                        new Table(o -> {
+                            o.left();
+                            o.add(new arc.scene.ui.Image(liquid.uiIcon)).size(Vars.iconMed).scaling(arc.util.Scaling.fit);
+                        }),
+                        new Table(t -> {
+                            t.left().bottom();
+                            t.add(new arc.scene.ui.Label(() -> {
+                                CoreBuild core = Vars.player.team().core();
+                                return (core == null || core.liquids == null) ? "0" : UI.formatAmount((long) core.liquids.get(liquid));
+                            })).style(Styles.outlineLabel).fontScale(0.85f);
+                            t.pack();
+                        })
+                    ).padRight(3f).padBottom(3f).visible(() -> {
                         CoreBuild core = Vars.player.team().core();
-                        liquidsTable.visible = core != null && core.block.hasLiquids && core.liquids != null && core.liquids.currentAmount() > 0.01f;
+                        return core != null && core.block.hasLiquids && core.liquids != null && core.liquids.get(liquid) > 0.01f;
                     });
+                    liquidsCol.row();
+                }
 
-                    for (Liquid liquid : Vars.content.liquids()) {
-                        Table cell = new Table();
-                        cell.image(liquid.uiIcon).size(Vars.iconSmall).padRight(3f);
-                        cell.label(() -> {
-                            CoreBuild core = Vars.player.team().core();
-                            if (core == null || core.liquids == null) return "0";
-                            return UI.formatAmount((long) core.liquids.get(liquid));
-                        }).minWidth(32f).left();
-
-                        // Добавляем каждую жидкость новой строкой (один вертикальный столбец)
-                        liquidsTable.add(cell).visible(() -> {
-                            CoreBuild core = Vars.player.team().core();
-                            return core != null && core.block.hasLiquids && core.liquids != null && core.liquids.get(liquid) > 0.01f;
-                        }).row();
+                if (coreItems.parent instanceof Table) {
+                    Table parent = (Table) coreItems.parent;
+                    arc.scene.ui.layout.Cell<?> cell = parent.getCell(coreItems);
+                    if (cell != null) {
+                        Table wrapper = new Table();
+                        wrapper.top().left();
+                        wrapper.add(coreItems).top().left();
+                        wrapper.add(liquidsCol).top().left().padLeft(4f);
+                        cell.setElement(wrapper);
                     }
-                }).padLeft(215f); // Сдвиг вправо за 3 столбца предметов (становится 4-м столбцом)
+                }
             });
         });
+
 
     }
 }
