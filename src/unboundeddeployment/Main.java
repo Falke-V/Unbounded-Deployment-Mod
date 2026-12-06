@@ -54,48 +54,54 @@ public class Main extends Mod {
         }
 
 
-                Events.on(ClientLoadEvent.class, e -> {
+                    Events.on(ClientLoadEvent.class, e -> {
             Core.app.post(() -> {
                 if (Vars.ui.hudfrag == null || Vars.ui.hudfrag.coreItems == null) return;
 
                 Table coreItems = Vars.ui.hudfrag.coreItems;
-                Table liquidsCol = new Table();
-                liquidsCol.top().left();
+                // Отдельная таблица под жидкости в стиле стандартного списка (3 столбца)
+                Table liquidsTable = new Table();
+                liquidsTable.left();
 
-                for (Liquid liquid : Vars.content.liquids()) {
-                    liquidsCol.stack(
-                        new Table(o -> {
-                            o.left();
-                            o.add(new arc.scene.ui.Image(liquid.uiIcon)).size(Vars.iconMed).scaling(arc.util.Scaling.fit);
-                        }),
-                        new Table(t -> {
-                            t.left().bottom();
-                            t.add(new arc.scene.ui.Label(() -> {
-                                CoreBuild core = Vars.player.team().core();
-                                return (core == null || core.liquids == null) ? "0" : UI.formatAmount((long) core.liquids.get(liquid));
-                            })).style(Styles.outlineLabel).fontScale(0.85f);
-                            t.pack();
-                        })
-                    ).padRight(3f).padBottom(3f).visible(() -> {
-                        CoreBuild core = Vars.player.team().core();
-                        return core != null && core.block.hasLiquids && core.liquids != null && core.liquids.get(liquid) > 0.01f;
-                    });
-                    liquidsCol.row();
-                }
+                // Храним ссылку, чтобы добавлять жидкости в конец coreItems каждый раз после его перестройки (rebuild)
+                coreItems.update(() -> {
+                    CoreBuild core = Vars.player.team().core();
+                    boolean hasAny = core != null && core.block.hasLiquids && core.liquids != null && core.liquids.currentAmount() > 0.01f;
 
-                if (coreItems.parent instanceof Table) {
-                    Table parent = (Table) coreItems.parent;
-                    arc.scene.ui.layout.Cell<?> cell = parent.getCell(coreItems);
-                    if (cell != null) {
-                        Table wrapper = new Table();
-                        wrapper.top().left();
-                        wrapper.add(coreItems).top().left();
-                        wrapper.add(liquidsCol).top().left().padLeft(4f);
-                        cell.setElement(wrapper);
+                    // Если жидкости есть, но наша таблица еще не в конце coreItems (после родного rebuild) — добавляем её
+                    if (hasAny && liquidsTable.parent != coreItems) {
+                        liquidsTable.clearChildren();
+                        int i = 0;
+                        for (Liquid liquid : Vars.content.liquids()) {
+                            if (core.liquids.get(liquid) > 0.01f) {
+                                liquidsTable.stack(
+                                    new Table(o -> {
+                                        o.left();
+                                        o.add(new arc.scene.ui.Image(liquid.uiIcon)).size(Vars.iconMed).scaling(arc.util.Scaling.fit);
+                                    }),
+                                    new Table(t -> {
+                                        t.left().bottom();
+                                        t.add(new arc.scene.ui.Label(() -> {
+                                            CoreBuild c = Vars.player.team().core();
+                                            return (c == null || c.liquids == null) ? "0" : UI.formatAmount((long) c.liquids.get(liquid));
+                                        })).style(Styles.outlineLabel).fontScale(0.85f);
+                                        t.pack();
+                                    })
+                                ).padRight(3f).padBottom(3f);
+
+                                if (++i % 3 == 0) liquidsTable.row();
+                            }
+                        }
+                        coreItems.row();
+                        coreItems.add(liquidsTable).colspan(3).left();
+                    } else if (!hasAny && liquidsTable.parent == coreItems) {
+                        // Если жидкостей больше нет — убираем таблицу
+                        liquidsTable.remove();
                     }
-                }
+                });
             });
         });
+
 
 
     }
