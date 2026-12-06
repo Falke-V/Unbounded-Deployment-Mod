@@ -43,16 +43,18 @@ public class UDCoreBlock extends CoreBlock {
         return new TextureRegion[]{ region };
     }
 
-        @Override
+    @Override
     public void setBars() {
         super.setBars();
         if (hasLiquids) {
             addBar("liquid", (UDCoreBuild entity) -> new Bar(
-                () -> entity.liquids.currentAmount()  entity.liquids.current().barColor(),
+                () -> entity.liquids.currentAmount() > 0.01f ? entity.liquids.current().localizedName : Core.bundle.get("bar.liquid"),
+                () -> entity.liquids.current().barColor(),
                 () -> entity.liquids.currentAmount() / liquidCapacity
             ));
         }
     }
+
 
     public class UDCoreBuild extends CoreBuild {
         @Override
