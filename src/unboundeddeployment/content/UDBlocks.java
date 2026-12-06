@@ -68,6 +68,9 @@ public class UDBlocks {
             shownPlanets.add(Planets.serpulo);
 
             ((UDCoreBlock)this).schematicLimit = 20; 
+            hasLiquids = true;
+            outputsLiquid = false;
+            liquidCapacity = 25000f;
 
         }};
     }
