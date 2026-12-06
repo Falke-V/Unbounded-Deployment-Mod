@@ -54,54 +54,59 @@ public class Main extends Mod {
         }
 
 
-                    Events.on(ClientLoadEvent.class, e -> {
+        //ы
+                Events.on(ClientLoadEvent.class, e -> {
             Core.app.post(() -> {
                 if (Vars.ui.hudfrag == null || Vars.ui.hudfrag.coreItems == null) return;
 
                 Table coreItems = Vars.ui.hudfrag.coreItems;
-                // Отдельная таблица под жидкости в стиле стандартного списка (3 столбца)
-                Table liquidsTable = new Table();
-                liquidsTable.left();
 
-                // Храним ссылку, чтобы добавлять жидкости в конец coreItems каждый раз после его перестройки (rebuild)
                 coreItems.update(() -> {
                     CoreBuild core = Vars.player.team().core();
-                    boolean hasAny = core != null && core.block.hasLiquids && core.liquids != null && core.liquids.currentAmount() > 0.01f;
+                    if (core == null || !core.block.hasLiquids || core.liquids == null || core.liquids.currentAmount() <= 0.01f) return;
 
-                    // Если жидкости есть, но наша таблица еще не в конце coreItems (после родного rebuild) — добавляем её
-                    if (hasAny && liquidsTable.parent != coreItems) {
-                        liquidsTable.clearChildren();
-                        int i = 0;
-                        for (Liquid liquid : Vars.content.liquids()) {
-                            if (core.liquids.get(liquid) > 0.01f) {
-                                liquidsTable.stack(
-                                    new Table(o -> {
-                                        o.left();
-                                        o.add(new arc.scene.ui.Image(liquid.uiIcon)).size(Vars.iconMed).scaling(arc.util.Scaling.fit);
-                                    }),
-                                    new Table(t -> {
-                                        t.left().bottom();
-                                        t.add(new arc.scene.ui.Label(() -> {
-                                            CoreBuild c = Vars.player.team().core();
-                                            return (c == null || c.liquids == null) ? "0" : UI.formatAmount((long) c.liquids.get(liquid));
-                                        })).style(Styles.outlineLabel).fontScale(0.85f);
-                                        t.pack();
-                                    })
-                                ).padRight(3f).padBottom(3f);
+                    // Находим внутреннюю таблицу с предметами внутри CoreItemsDisplay
+                    Table inner = coreItems;
+                    if (coreItems.getChildren().size > 0 && coreItems.getChildren().first() instanceof Table) {
+                        inner = (Table) coreItems.getChildren().first();
+                    }
 
-                                if (++i % 3 == 0) liquidsTable.row();
+                    // Проверяем, не добавили ли мы уже метку "ud-liquids-added" в текущую сборку таблицы
+                    if (inner.find("ud-liquids-added") != null) return;
+
+                    // Считаем сколько ячеек предметов уже есть, чтобы продолжить сетку ровно по 3 в ряд
+                    int count = inner.getCells().size;
+
+                    for (Liquid liquid : Vars.content.liquids()) {
+                        if (core.liquids.get(liquid) > 0.01f) {
+                            if (count > 0 && count % 3 == 0) {
+                                inner.row();
                             }
+
+                            arc.scene.ui.layout.Stack stack = inner.stack(
+                                new Table(o -> {
+                                    o.left();
+                                    o.add(new arc.scene.ui.Image(liquid.uiIcon)).size(Vars.iconMed).scaling(arc.util.Scaling.fit);
+                                }),
+                                new Table(t -> {
+                                    t.left().bottom();
+                                    t.add(new arc.scene.ui.Label(() -> {
+                                        CoreBuild c = Vars.player.team().core();
+                                        return (c == null || c.liquids == null) ? "0" : UI.formatAmount((long) c.liquids.get(liquid));
+                                    })).style(Styles.outlineLabel).fontScale(0.85f);
+                                    t.pack();
+                                })
+                            ).padRight(3f).padBottom(3f).get();
+
+                            stack.name = "ud-liquids-added";
+                            count++;
                         }
-                        coreItems.row();
-                        coreItems.add(liquidsTable).colspan(3).left();
-                    } else if (!hasAny && liquidsTable.parent == coreItems) {
-                        // Если жидкостей больше нет — убираем таблицу
-                        liquidsTable.remove();
                     }
                 });
             });
         });
 
+        //ы
 
 
     }
