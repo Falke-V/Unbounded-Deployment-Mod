@@ -2,7 +2,7 @@ displayName: "Unbounded Deployment"
 
 name: "unbounded-deployment"
 
-author: "Falke-V, Shadow_neo"
+authors: "Falke-V, Shadow_neo"
 
 main: "unboundeddeployment.Main"
 
@@ -17,7 +17,13 @@ Current list of new cores and characteristics:
 | Unit Limit     | +28     | +32     |
 | Core Unit      | Delta   | Omega   |
 | Size of scheme | 17x17   | 20x20   |
-+----------------+---------+
++----------------+---------+---------+
+
+Also included: 
+Liquid Unloader (extracts liquids from cores and tanks), 
+Large Payload Conveyor & Router (7x7, supports T4 units), 
+[DELETED]
+
 [green]new cores in development[]
 '''
 
