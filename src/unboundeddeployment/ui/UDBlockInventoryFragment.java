@@ -282,7 +282,7 @@ public class UDBlockInventoryFragment extends BlockInventoryFragment {
         udTable.pack();
         udTable.setPosition(v.x - Core.scene.marginLeft, v.y - Core.scene.marginBottom, udBuild.block.diagonalConfigInventory ? Align.bottomLeft : Align.topLeft);
     }
-    private Element itemImage(TextureRegion region, Prov text) {
+    private Element itemImage(TextureRegion region, Prov<CharSequence> text) {
         Stack stack = new Stack();
         Table t = new Table().left().bottom();
         t.label(text);
