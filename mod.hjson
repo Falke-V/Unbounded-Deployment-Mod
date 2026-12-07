@@ -2,7 +2,7 @@ displayName: "Unbounded Deployment"
 
 name: "unbounded-deployment"
 
-author: "Falke-V, Shadow_neo"
+authors: "Falke-V, Shadow_neo"
 
 main: "unboundeddeployment.Main"
 
