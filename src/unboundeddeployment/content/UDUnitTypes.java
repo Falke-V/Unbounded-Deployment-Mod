@@ -216,7 +216,7 @@ public class UDUnitTypes{
                      healColor = Pal.heal;
         
                      bullet = new BulletType(){{
-                         maxRange = 100f;
+                         maxRange = 50f;
                      }};
               }});
 
