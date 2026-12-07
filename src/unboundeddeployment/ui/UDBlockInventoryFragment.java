@@ -277,11 +277,13 @@ public class UDBlockInventoryFragment extends BlockInventoryFragment {
         return (int) f + "";
     }
     }
+    
     private void updatePos() {
         Vec2 v = Core.input.mouseScreen(udBuild.x + udBuild.block.size * tilesize / 2f, udBuild.y + udBuild.block.size * tilesize / 2f);
         udTable.pack();
-        udTable.setPosition(v.x - Core.scene.marginLeft, v.y - Core.scene.marginBottom, udBuild.block.diagonalConfigInventory ? Align.bottomLeft : Align.topLeft);
+        udTable.setPosition(v.x - Core.scene.marginLeft, v.y - Core.scene.marginBottom, Align.topLeft);
     }
+
     private Element itemImage(TextureRegion region, Prov<CharSequence> text) {
         Stack stack = new Stack();
         Table t = new Table().left().bottom();
