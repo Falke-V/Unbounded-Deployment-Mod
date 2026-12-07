@@ -13,11 +13,11 @@ import unboundeddeployment.content.UDUnitTypes;
 import unboundeddeployment.content.blocks.LiquidUnloader;
 import mindustry.world.blocks.payloads.PayloadConveyor;
 import mindustry.world.blocks.payloads.PayloadRouter;
-
+import mindustry.world.blocks.distribution.Router;
 
 
 public class UDBlocks {
-    public static Block coreCentrum, coreQuark, liquidUnloader, largePayloadConveyor, largePayloadRouter;
+    public static Block coreCentrum, coreQuark, liquidUnloader, largePayloadConveyor, largePayloadRouter,peakRouter;
 
     public static void load() {
         coreCentrum = new UDCoreBlock("core-centrum") {{
@@ -119,6 +119,33 @@ public class UDBlocks {
              shownPlanets.add(Planets.serpulo);
          }};
 
+        peakRouter = new Router("peak-router") {{
+             requirements(Category.distribution, ItemStack.with(
+                 Items.copper, 1,
+                 Items.lead, 1,
+                 Items.metaglass, 1,
+                 Items.graphite, 1,
+                 Items.sand, 1,
+                 Items.coal, 1,
+                 Items.titanium, 1,
+                 Items.thorium, 1,
+                 Items.scrap, 1,
+                 Items.silicon, 1,
+                 Items.plastanium, 1,
+                 Items.phaseFabric, 1,
+                 Items.surgeAlloy, 1,
+                 Items.sporePod, 1,
+                 Items.blastCompound, 1,
+                 Items.pyratite, 1
+             ));
+             size = 5;
+             health = 1;
+             itemCapacity = 1;
+             speed = 1f;
+             shownPlanets.add(Planets.serpulo);
+         }};
+
+
 
 
     }
@@ -181,6 +208,28 @@ public class UDBlocks {
                  mindustry.content.Items.surgeAlloy, 1000
              ), () -> {});
              parentNode.children.add(largeRouterNode);
+         }
+     parentNode = TechTree.all.find(nodes -> nodes.content == mindustry.content.Blocks.distributor);
+         if (parentNode != null) {
+             var peakRouterNode = TechTree.node(peakRouter, ItemStack.with(
+                 Items.copper, 1,
+                 Items.lead, 1,
+                 Items.metaglass, 1,
+                 Items.graphite, 1,
+                 Items.sand, 1,
+                 Items.coal, 1,
+                 Items.titanium, 1,
+                 Items.thorium, 1,
+                 Items.scrap, 1,
+                 Items.silicon, 1,
+                 Items.plastanium, 1,
+                 Items.phaseFabric, 1,
+                 Items.surgeAlloy, 1,
+                 Items.sporePod, 1,
+                 Items.blastCompound, 1,
+                 Items.pyratite, 1
+             ), () -> {});
+             parentNode.children.add(peakRouterNode);
          }
 
 
