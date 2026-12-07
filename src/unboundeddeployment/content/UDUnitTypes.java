@@ -119,7 +119,7 @@ public class UDUnitTypes{
             health = 400f;
             engineSize = 0f; 
             setEnginesMirror(
-                new UnitEngine(7.5f, -7.2f, 2.4f, -115f)
+                new UnitEngine(4.2f, -10.5f, 2.2f, -105f)
             );
 
             hitSize = 11f;
@@ -129,6 +129,7 @@ public class UDUnitTypes{
                 reload = 20f;
                 x = 2.27f;
                 y = 1.7f;
+                autoTarget = true;
                 shoot = new ShootSpread(){{
                     shots = 2;
                     shotDelay = 3f;
@@ -149,7 +150,7 @@ public class UDUnitTypes{
                     keepVelocity = false;
                     splashDamageRadius = 25f;
                     splashDamage = 10f;
-                    lifetime = 160f;
+                    lifetime = 75f;
 
                     backColor = Pal.heal;
                     frontColor = Color.white;
@@ -158,7 +159,7 @@ public class UDUnitTypes{
                     despawnEffect = Fx.hitLaser;
 
                     collidesTeam = true;
-                    healPercent = 2.5f;
+                    healPercent = 0.5f;
                     buildingDamageMultiplier = 0.01f;
                 }};
 
@@ -180,7 +181,7 @@ public class UDUnitTypes{
                     sideAngle = 20f;
                     sideWidth = 1.5f;
                     sideLength = 40f;
-                    length = 325f;
+                    length = 375f;
                     width = 18f;
                     lifetime = 16f;
 
@@ -190,7 +191,7 @@ public class UDUnitTypes{
                     hitEffect = Fx.hitLaser;
 
                     collidesTeam = true;
-                    healPercent = 5f;
+                    healPercent = 2f;
                     buildingDamageMultiplier = 0.01f;
                 }};
                  weapons.add(new RepairBeamWeapon(){{
@@ -201,7 +202,7 @@ public class UDUnitTypes{
                      rotate = false;
                      shootY = 0f;
                      beamWidth = 0.7f;
-                     repairSpeed = 2f;
+                     repairSpeed = 0.5f;
                      fractionRepairSpeed = 0.06f;
                      aimDst = 0f;
                      shootCone = 15f;
