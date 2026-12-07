@@ -12,11 +12,12 @@ import unboundeddeployment.content.blocks.UDCoreBlock;
 import unboundeddeployment.content.UDUnitTypes;
 import unboundeddeployment.content.blocks.LiquidUnloader;
 import mindustry.world.blocks.payloads.PayloadConveyor;
+import mindustry.world.blocks.payloads.PayloadRouter;
 
 
 
 public class UDBlocks {
-    public static Block coreCentrum, coreQuark, liquidUnloader, largePayloadConveyor;
+    public static Block coreCentrum, coreQuark, liquidUnloader, largePayloadConveyor, largePayloadRouter;
 
     public static void load() {
         coreCentrum = new UDCoreBlock("core-centrum") {{
@@ -103,6 +104,22 @@ public class UDBlocks {
              shownPlanets.add(Planets.serpulo);
          }};
 
+         largePayloadRouter = new PayloadRouter("large-payload-router") {{
+             requirements(Category.units, ItemStack.with(
+                 Items.graphite, 75,
+                 Items.copper, 100,
+                 Items.silicon, 50,
+                 Items.plastanium, 30,
+                 Items.surgeAlloy, 20
+             ));
+             size = 7;
+             payloadLimit = 7f;
+             moveTime = 45f;
+             canOverdrive = false;
+             shownPlanets.add(Planets.serpulo);
+         }};
+
+
 
     }
 
@@ -154,7 +171,18 @@ public class UDBlocks {
          ), () -> {});
          parentNode.children.add(largeConveyorNode);
      }
+     parentNode = TechTree.all.find(nodes -> nodes.content == UDBlocks.largePayloadConveyor);
+          if (parentNode != null) {
+             var largeRouterNode = TechTree.node(largePayloadRouter, ItemStack.with(
+                 mindustry.content.Items.graphite, 4000,
+                 mindustry.content.Items.copper, 5000,
+                 mindustry.content.Items.silicon, 2500,
+                 mindustry.content.Items.plastanium, 1800,
+                 mindustry.content.Items.surgeAlloy, 1000
+             ), () -> {});
+             parentNode.children.add(largeRouterNode);
+         }
+
 
     }
 }
-Так?
