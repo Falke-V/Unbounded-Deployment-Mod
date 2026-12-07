@@ -12,8 +12,8 @@ Current list of new core(s) and characteristics:
 | **Size of scheme** | 17х17 | 20x20 |
 
 Also included:
-Liquid Unloader (extracts liquids from cores and tanks)
-Large Payload Conveyor & Router (7x7, supports T4 units)
-[DELETED]
+\nLiquid Unloader (extracts liquids from cores and tanks)
+\nLarge Payload Conveyor & Router (7x7, supports T4 units)
+\n[DELETED]
 
 (new cores in development)
