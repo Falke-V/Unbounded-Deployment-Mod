@@ -11,6 +11,8 @@ import mindustry.graphics.*;
 import mindustry.gen.*;
 import mindustry.type.*;
 import unboundeddeployment.content.type.UDUnitType;
+import mindustry.type.weapons.RepairBeamWeapon;
+
 
 public class UDUnitTypes{
     
@@ -115,7 +117,11 @@ public class UDUnitTypes{
             fogRadius = 0f;
             itemCapacity = 110;
             health = 400f;
-            engineOffset = 8f;
+            engineSize = 0f; 
+            setEnginesMirror(
+                new UnitEngine(7.5f, -7.2f, 2.4f, -115f)
+            );
+
             hitSize = 11f;
 
             weapons.add(new Weapon(""){{
@@ -130,27 +136,32 @@ public class UDUnitTypes{
                 }};
 
                 inaccuracy = 3f;
-                shootSound = Sounds.shootAlpha;
-                shootSoundVolume = 0.4f;
 
-                bullet = new LaserBoltBulletType(4.0f, 11){{
-                    scaleKeepVelocity = true;
-                    width = 1.5f;
-                    height = 5f;
-                    hitEffect = despawnEffect = Fx.hitBulletColor;
-                    trailWidth = 1.2f;
-                    trailLength = 4;
-                    shootEffect = Fx.shootSmallColor;
-                    smokeEffect = Fx.hitLaserColor;
-                    backColor = trailColor = Pal.yellowBoltFront;
-                    hitColor = Pal.yellowBoltFront;
+                shootSound = Sounds.missile; 
+
+                bullet = new MissileBulletType(4.0f, 12){{
+                    width = 8f;
+                    height = 8f;
+                    shrinkY = 0f;
+                    drag = -0.003f;
+                    homingRange = 60f;
+                    homingPower = 0.08f;
+                    keepVelocity = false;
+                    splashDamageRadius = 25f;
+                    splashDamage = 10f;
+                    lifetime = 160f;
+
+                    backColor = Pal.heal;
                     frontColor = Color.white;
-                    lightColor = Pal.yellowBoltFront;
+                    trailColor = Pal.heal;
+                    hitEffect = Fx.hitLaser;
+                    despawnEffect = Fx.hitLaser;
 
-                    lifetime = 80f;
+                    collidesTeam = true;
+                    healPercent = 2.5f;
                     buildingDamageMultiplier = 0.01f;
-                    homingPower = 0.05f;
                 }};
+
             }});
             weapons.add(new Weapon(""){{
                 top = false;
@@ -166,15 +177,49 @@ public class UDUnitTypes{
                 bullet = new LaserBulletType(){{
                     damage = 45f;
                     recoil = 0f;
-                    sideAngle = 0f;
-                    sideWidth = 0f;
-                    sideLength = 0f;
-                    length = 225f;
+                    sideAngle = 20f;
+                    sideWidth = 1.5f;
+                    sideLength = 40f;
+                    length = 325f;
+                    width = 18f;
+                    lifetime = 16f;
+
+                    colors = new Color[]{Pal.heal.cpy().a(0.4f), Pal.heal, Color.white};
+                    hitColor = Pal.heal;
+                    lightColor = Pal.heal;
+                    hitEffect = Fx.hitLaser;
+
                     collidesTeam = true;
                     healPercent = 5f;
-                    colors = new Color[]{Pal.yellowBoltFront.cpy().a(0.4f), Pal.yellowBoltFront, Color.white};
                     buildingDamageMultiplier = 0.01f;
                 }};
+                 weapons.add(new RepairBeamWeapon(){{
+                     widthSinMag = 0.11f;
+                     reload = 20f;
+                     x = 0f;
+                     y = 4f;
+                     rotate = false;
+                     shootY = 0f;
+                     beamWidth = 0.7f;
+                     repairSpeed = 2f;
+                     fractionRepairSpeed = 0.06f;
+                     aimDst = 0f;
+                     shootCone = 15f;
+                     mirror = false;
+        
+                     targetUnits = true;
+                     targetBuildings = false;
+                     autoTarget = true;
+                     controllable = false;
+                     laserColor = Pal.heal;
+                     healColor = Pal.heal;
+        
+                     bullet = new BulletType(){{
+                         maxRange = 100f;
+                     }};
+              }});
+
+
             }});
         }};
     }
