@@ -137,7 +137,7 @@ public class UDUnitTypes{
 
                 inaccuracy = 3f;
 
-                shootSound = Sounds.missile; 
+                shootSound = Sounds.shootMissile;
 
                 bullet = new MissileBulletType(4.0f, 12){{
                     width = 8f;
