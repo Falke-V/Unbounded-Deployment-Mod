@@ -10,17 +10,26 @@ description:
 '''
 Adds new Serpulo campaign cores with greater available deployment scheme sizes (no longer 15x15 maximum).
 Current list of new cores and characteristics:
-+----------------+---------+---------+
-| Name           | Centrum | Quark   |
-| Size           | 5x5     | 6x6     |
-| Capacity       | 15 000  | 18 000  |
-| Unit Limit     | +28     | +32     |
-| Core Unit      | Delta   | Omega   |
-| Size of scheme | 17x17   | 20x20   |
-+----------------+---------+
+
+[accent]Cores comparison:[]
+[lightgray]• Name:[] Centrum  |  [accent]Quark[]
+[lightgray]• Size:[] 5x5  |  6x6
+[lightgray]• Item Capacity:[] 15 000  |  18 000
+[lightgray]• Liquid Capacity:[] —  |  [sky]37 500[]
+[lightgray]• Unit Limit:[] +28  |  +32
+[lightgray]• Core Unit:[] Delta  |  [heal]Omega[]
+[lightgray]• Schematic Size:[] 17x17  |  20x20
+
+[accent]Also included:[]
+[lightgray]•[] Liquid Unloader (extracts liquids from cores and tanks)
+[lightgray]•[] Large Payload Conveyor & Router (7x7, supports T4 units)
+[lightgray]•[] [[DELETED]
+
+
+
 [green]new cores in development[]
 '''
 
-version: "2.0"
-minGameVersion: "159.1"
+version: "3.0"
+minGameVersion: "160.1"
 java: true
