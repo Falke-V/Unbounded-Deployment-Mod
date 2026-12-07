@@ -75,7 +75,7 @@ public class UDBlocks {
             ((UDCoreBlock)this).schematicLimit = 20; 
             hasLiquids = true;
             outputsLiquid = false;
-            liquidCapacity = 25000f;
+            liquidCapacity = 37500f;
 
         }};
 
