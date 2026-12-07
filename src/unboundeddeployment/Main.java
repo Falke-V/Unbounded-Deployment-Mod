@@ -60,15 +60,21 @@ public class Main extends Mod {
         
         Events.on(ClientLoadEvent.class, e -> {
             if (Vars.control != null && Vars.control.input != null) {
-                Element oldInv = Vars.ui.hudGroup.find("inventory");
-                if (oldInv != null) oldInv.remove();
+                try {
+                    Element oldInv = Vars.ui.hudGroup.find("inventory");
+                    if (oldInv != null) oldInv.remove();
 
-                UDBlockInventoryFragment customInv = new UDBlockInventoryFragment();
-                customInv.build(Vars.ui.hudGroup);
-                Vars.control.input.inv = customInv;
+                    UDBlockInventoryFragment customInv = new UDBlockInventoryFragment();
+                    customInv.build(Vars.ui.hudGroup);
+
+                    java.lang.reflect.Field invField = mindustry.input.InputHandler.class.getDeclaredField("inv");
+                    invField.setAccessible(true);
+                    invField.set(Vars.control.input, customInv);
+                } catch (Exception ex) {
+                    Log.err("error replacing inv: ", ex);
+                }
             }
         });
-
 
         //ы
 
