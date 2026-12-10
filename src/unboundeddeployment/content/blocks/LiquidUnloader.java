@@ -111,128 +111,110 @@ public class LiquidUnloader extends Block {
             return Integer.compare(y.lastUsed, x.lastUsed);
         };
 
+        private float getMaxCapacity(Building b) {
+            if (b instanceof UDCoreBlock.UDCoreBuild core) {
+                return core.getTotalLiquidCapacity();
+            }
+            return b.block.liquidCapacity;
+        }
+        // ы
         private boolean isPossibleLiquid(Liquid liquid) {
-            boolean hasProvider = false,
+    boolean hasProvider = false,
             hasReceiver = false,
             isDistinct = false;
 
-            var pbi = possibleBlocks.items;
-            for (int i = 0, l = possibleBlocks.size; i < l; i++) {
-                var pb = pbi[i];
-                var other = pb.building;
+    var pbi = possibleBlocks.items;
+    for (int i = 0, l = possibleBlocks.size; i < l; i++) {
+        var pb = pbi[i];
+        var other = pb.building;
 
-                pb.canLoad = pb.notStorage && other.acceptLiquid(this, liquid) && other.liquids != null && other.liquids.get(liquid) < other.block.liquidCapacity - 0.01f;
-                pb.canUnload = other.liquids != null && other.liquids.get(liquid) > 0.01f;
+        pb.canLoad = pb.notStorage && other.acceptLiquid(this, liquid) && other.liquids != null && other.liquids.get(liquid) < getMaxCapacity(other) - 0.01f;
+        pb.canUnload = other.liquids != null && other.liquids.get(liquid) > 0.01f;
 
-                isDistinct |= (hasProvider && pb.canLoad) || (hasReceiver && pb.canUnload);
-                hasProvider |= pb.canUnload;
-                hasReceiver |= pb.canLoad;
-            }
-            return isDistinct;
-        }
+        isDistinct |= (hasProvider && pb.canLoad) || (hasReceiver && pb.canUnload);
+        hasProvider |= pb.canUnload;
+        hasReceiver |= pb.canLoad;
+    }
+    return isDistinct;
+}
 
-        @Override
-        public void onProximityUpdate() {
-            super.onProximityUpdate();
-            Pools.freeAll(possibleBlocks, true);
-            possibleBlocks.clear();
+@Override
+public void updateTile() {
+    if (possibleBlocks.size < 2) return;
+    Liquid liquid = null;
 
-            if (allLiquids.length != content.liquids().size) allLiquids = content.liquids().toArray(Liquid.class);
+    if (sortLiquid != null) {
+        if (isPossibleLiquid(sortLiquid)) liquid = sortLiquid;
+    } else {
+        for (int i = 0, l = allLiquids.length; i < l; i++) {
+            int id = (rotations + i + 1) % l;
+            var possibleLiquid = allLiquids[id];
 
-            for (int i = 0; i < proximity.size; i++) {
-                var other = proximity.get(i);
-                if (!other.interactable(team) || !other.block.hasLiquids || other.liquids == null) continue;
-                if (other instanceof LiquidUnloaderBuild) continue;
-
-                boolean canLoad = !(other instanceof CoreBuild || other instanceof StorageBuild);
-                boolean canUnload = allowCoreUnload || canLoad || (other instanceof StorageBuild b && b.linkedCore == null);
-
-                if (canLoad || canUnload) {
-                    var pb = Pools.obtain(ContainerStat.class, ContainerStat::new);
-                    pb.building = other;
-                    pb.notStorage = canLoad;
-                    possibleBlocks.add(pb);
-                }
+            if (isPossibleLiquid(possibleLiquid)) {
+                liquid = possibleLiquid;
+                break;
             }
         }
+    }
 
-        @Override
-        public void updateTile() {
-            if (possibleBlocks.size < 2) return;
-            Liquid liquid = null;
+    if (liquid != null) {
+        rotations = liquid.id;
+        var pbi = possibleBlocks.items;
+        int pbs = possibleBlocks.size;
 
-            if (sortLiquid != null) {
-                if (isPossibleLiquid(sortLiquid)) liquid = sortLiquid;
-            } else {
-                for (int i = 0, l = allLiquids.length; i < l; i++) {
-                    int id = (rotations + i + 1) % l;
-                    var possibleLiquid = allLiquids[id];
-
-                    if (isPossibleLiquid(possibleLiquid)) {
-                        liquid = possibleLiquid;
-                        break;
-                    }
-                }
-            }
-
-            if (liquid != null) {
-                rotations = liquid.id;
-                var pbi = possibleBlocks.items;
-                int pbs = possibleBlocks.size;
-
-                for (int i = 0; i < pbs; i++) {
-                    var pb = pbi[i];
-                    var other = pb.building;
-                    float maxAccepted = other.block.liquidCapacity;
-                    pb.loadFactor = maxAccepted <= 0 || other.liquids == null ? 0f : other.liquids.get(liquid) / maxAccepted;
-                    pb.lastUsed = (pb.lastUsed + 1) % Integer.MAX_VALUE;
-                }
-
-                possibleBlocks.sort(comparator);
-                unloadLiquid(liquid);
-            }
+        for (int i = 0; i < pbs; i++) {
+            var pb = pbi[i];
+            var other = pb.building;
+            float maxAccepted = getMaxCapacity(other);
+            pb.loadFactor = maxAccepted <= 0 || other.liquids == null ? 0f : other.liquids.get(liquid) / maxAccepted;
+            pb.lastUsed = (pb.lastUsed + 1) % Integer.MAX_VALUE;
         }
 
-        public void unloadLiquid(Liquid liquid) {
-            if (liquid == null) return;
+        possibleBlocks.sort(comparator);
+        unloadLiquid(liquid);
+    }
+}
 
-            var pbi = possibleBlocks.items;
-            int pbs = possibleBlocks.size;
+public void unloadLiquid(Liquid liquid) {
+    if (liquid == null) return;
 
-            dumpingTo = null;
-            dumpingFrom = null;
+    var pbi = possibleBlocks.items;
+    int pbs = possibleBlocks.size;
 
-            for (int i = 0; i < pbs; i++) {
-                var pb = pbi[i];
-                if (pb.canLoad && pb.building.acceptLiquid(this, liquid)) {
-                    dumpingTo = pb;
-                    break;
-                }
-            }
+    dumpingTo = null;
+    dumpingFrom = null;
 
-            for (int i = pbs - 1; i >= 0; i--) {
-                var pb = pbi[i];
-                if (pb.canUnload && pb.building.liquids != null && pb.building.liquids.get(liquid) > 0.01f) {
-                    dumpingFrom = pb;
-                    break;
-                }
-            }
+    for (int i = 0; i < pbs; i++) {
+        var pb = pbi[i];
+        if (pb.canLoad && pb.building.acceptLiquid(this, liquid)) {
+            dumpingTo = pb;
+            break;
+        }
+    }
 
-            if (dumpingFrom == null || dumpingTo == null) return;
+    for (int i = pbs - 1; i >= 0; i--) {
+        var pb = pbi[i];
+        if (pb.canUnload && pb.building.liquids != null && pb.building.liquids.get(liquid) > 0.01f) {
+            dumpingFrom = pb;
+            break;
+        }
+    }
 
+    if (dumpingFrom == null || dumpingTo == null) return;
+        
             var from = dumpingFrom.building;
             var to = dumpingTo.building;
-
-            float fromMax = from.block.liquidCapacity;
-            float toMax = to.block.liquidCapacity;
+        
+            float fromMax = getMaxCapacity(from);
+            float toMax = getMaxCapacity(to);
             dumpingFrom.loadFactor = fromMax <= 0 ? 0f : from.liquids.get(liquid) / fromMax;
             dumpingTo.loadFactor = toMax <= 0 ? 0f : to.liquids.get(liquid) / toMax;
-
+        
             if (dumpingFrom.loadFactor != dumpingTo.loadFactor || !dumpingFrom.canLoad) {
                 float available = from.liquids.get(liquid);
                 float space = toMax - to.liquids.get(liquid);
                 float move = Math.min(Math.min(available, space), speed * edelta());
-
+        
                 if (move > 0.001f) {
                     from.liquids.remove(liquid, move);
                     to.handleLiquid(this, liquid, move);
@@ -241,6 +223,7 @@ public class LiquidUnloader extends Block {
             }
         }
 
+        // ы
         @Override
         public void draw() {
             super.draw();
