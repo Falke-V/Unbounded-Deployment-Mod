@@ -9,6 +9,7 @@ import mindustry.game.EventType.WorldLoadEvent;
 import mindustry.game.Team;
 import mindustry.gen.Building;
 import mindustry.type.Liquid;
+import mindustry.world.Block;
 import mindustry.world.Tile;
 import mindustry.world.blocks.storage.CoreBlock;
 import mindustry.world.modules.LiquidModule;
@@ -90,6 +91,15 @@ public class UDCoreBlock extends CoreBlock {
         }
 
         @Override
+        public Building create(Block block, Team team) {
+            super.create(block, team);
+            if (hasLiquids && this.liquids == null) {
+                this.liquids = getTeamLiquids(team);
+            }
+            return this;
+        }
+
+        @Override
         public void placed() {
             super.placed();
             syncTeamLiquids();
@@ -137,7 +147,6 @@ public class UDCoreBlock extends CoreBlock {
         public void write(Writes write) {
             syncTeamLiquids();
             if (hasLiquids && team.core() != this) {
-                // Для неосновных ядер пишем пустой модуль, чтобы super.write не падал и не дублировал запас
                 LiquidModule prev = this.liquids;
                 emptyLiquids.clear();
                 this.liquids = emptyLiquids;
@@ -150,6 +159,9 @@ public class UDCoreBlock extends CoreBlock {
 
         @Override
         public void read(Reads read, byte revision) {
+            if (hasLiquids && this.liquids == null) {
+                this.liquids = new LiquidModule();
+            }
             super.read(read, revision);
             syncTeamLiquids();
         }
