@@ -10,9 +10,9 @@ import mindustry.game.EventType.SectorLaunchLoadoutEvent;
 import mindustry.game.EventType.StateChangeEvent;
 import mindustry.game.EventType.WorldLoadEvent;
 import mindustry.game.Schematics;
-import mindustry.game.Sector;
 import mindustry.mod.Mod;
 import mindustry.type.Liquid;
+import mindustry.type.Sector;
 import mindustry.world.Block;
 import mindustry.world.blocks.storage.CoreBlock.CoreBuild;
 import mindustry.world.modules.LiquidModule;
@@ -84,8 +84,8 @@ public class Main extends Mod {
         Events.on(SectorLaunchLoadoutEvent.class, e -> {
             if (e.from == null || e.loadout == null) return;
 
-            // Если целевое ядро высадки не поддерживает жидкости — ничего не переносим
-            if (!(e.loadout.core() instanceof UDCoreBlock targetCore) || !targetCore.hasLiquids) {
+            // В Schematic метод получения блока ядра называется findCore()
+            if (!(e.loadout.findCore() instanceof UDCoreBlock targetCore) || !targetCore.hasLiquids) {
                 Core.settings.remove(TRANSIT_KEY);
                 return;
             }
