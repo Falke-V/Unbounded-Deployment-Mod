@@ -1,11 +1,8 @@
 package unboundeddeployment.content.blocks;
 
-import arc.Events;
 import arc.graphics.g2d.*;
-import arc.struct.ObjectMap;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
-import mindustry.game.EventType.WorldLoadEvent;
 import mindustry.game.Team;
 import mindustry.gen.Building;
 import mindustry.type.Liquid;
@@ -17,18 +14,7 @@ import unboundeddeployment.content.UDBlocks;
 
 public class UDCoreBlock extends CoreBlock {
     public int schematicLimit = 32;
-
-    private static final ObjectMap<Team, LiquidModule> teamLiquids = new ObjectMap<>();
     private static final LiquidModule emptyLiquids = new LiquidModule();
-    private static boolean listenerRegistered = false;
-
-    public static LiquidModule getTeamLiquids(Team team) {
-        return teamLiquids.get(team, LiquidModule::new);
-    }
-
-    public static void clearTeamLiquids() {
-        teamLiquids.clear();
-    }
 
     public UDCoreBlock(String name) {
         super(name);
@@ -62,11 +48,6 @@ public class UDCoreBlock extends CoreBlock {
             hasLiquids = true;
             liquidCapacity = cap;
         }
-
-        if (!listenerRegistered) {
-            listenerRegistered = true;
-            Events.on(WorldLoadEvent.class, e -> clearTeamLiquids());
-        }
     }
 
     @Override
@@ -76,25 +57,38 @@ public class UDCoreBlock extends CoreBlock {
     }
 
     public class UDCoreBuild extends CoreBuild {
+        // Собственный уникальный модуль главного ядра
+        private LiquidModule ownedLiquids;
 
-        private void syncTeamLiquids() {
-            if (!hasLiquids) return;
-            LiquidModule shared = getTeamLiquids(team);
-            if (this.liquids != shared) {
-                if (this.liquids != null) {
-                    this.liquids.each((liq, amt) -> {
-                        if (amt > 0f) shared.add(liq, amt);
-                    });
+        private LiquidModule resolveMainLiquids() {
+            if (!hasLiquids) return null;
+            CoreBuild main = team.core();
+            if (main instanceof UDCoreBuild mainUD && mainUD.block.hasLiquids) {
+                if (mainUD.ownedLiquids == null) {
+                    mainUD.ownedLiquids = new LiquidModule();
                 }
-                this.liquids = shared;
+                return mainUD.ownedLiquids;
+            }
+            if (ownedLiquids == null) {
+                ownedLiquids = new LiquidModule();
+            }
+            return ownedLiquids;
+        }
+
+        public void syncLiquidsReference() {
+            if (!hasLiquids) return;
+            LiquidModule target = resolveMainLiquids();
+            if (target != null && this.liquids != target) {
+                this.liquids = target;
             }
         }
 
         @Override
         public Building create(Block block, Team team) {
             super.create(block, team);
-            if (hasLiquids && this.liquids == null) {
-                this.liquids = getTeamLiquids(team);
+            if (hasLiquids) {
+                ownedLiquids = new LiquidModule();
+                this.liquids = ownedLiquids;
             }
             return this;
         }
@@ -102,20 +96,40 @@ public class UDCoreBlock extends CoreBlock {
         @Override
         public void placed() {
             super.placed();
-            syncTeamLiquids();
+            syncLiquidsReference();
         }
 
         @Override
         public void updateTile() {
-            syncTeamLiquids();
+            syncLiquidsReference();
             super.updateTile();
         }
 
         @Override
-        public void changeTeam(Team next) {
-            super.changeTeam(next);
-            if (hasLiquids) {
-                this.liquids = getTeamLiquids(next);
+        public void onRemoved() {
+            // 1. Если сносится главное ядро, передаём запас следующему ядру команды
+            CoreBuild nextMain = null;
+            for (CoreBuild core : team.cores()) {
+                if (core != this && core instanceof UDCoreBuild && core.block.hasLiquids) {
+                    nextMain = core;
+                    break;
+                }
+            }
+            if (nextMain instanceof UDCoreBuild nextUD && this.liquids != null) {
+                nextUD.ownedLiquids = this.liquids;
+                nextUD.liquids = this.liquids;
+            }
+
+            super.onRemoved();
+
+            // 2. Обрезаем излишки жидкостей под новый уменьшенный лимит оставшихся ядер
+            if (nextMain instanceof UDCoreBuild nextUD && nextUD.liquids != null) {
+                float newCap = nextUD.getTotalLiquidCapacity();
+                nextUD.liquids.each((liq, amt) -> {
+                    if (amt > newCap) {
+                        nextUD.liquids.set(liq, newCap);
+                    }
+                });
             }
         }
 
@@ -131,13 +145,13 @@ public class UDCoreBlock extends CoreBlock {
 
         @Override
         public boolean acceptLiquid(Building source, Liquid liquid) {
-            syncTeamLiquids();
+            syncLiquidsReference();
             return hasLiquids && liquids != null && liquids.get(liquid) < getTotalLiquidCapacity();
         }
 
         @Override
         public void handleLiquid(Building source, Liquid liquid, float amount) {
-            syncTeamLiquids();
+            syncLiquidsReference();
             if (liquids != null) {
                 liquids.add(liquid, amount);
             }
@@ -145,7 +159,7 @@ public class UDCoreBlock extends CoreBlock {
 
         @Override
         public void write(Writes write) {
-            syncTeamLiquids();
+            syncLiquidsReference();
             if (hasLiquids && team.core() != this) {
                 LiquidModule prev = this.liquids;
                 emptyLiquids.clear();
@@ -159,11 +173,12 @@ public class UDCoreBlock extends CoreBlock {
 
         @Override
         public void read(Reads read, byte revision) {
-            if (hasLiquids && this.liquids == null) {
-                this.liquids = new LiquidModule();
+            if (hasLiquids) {
+                if (ownedLiquids == null) ownedLiquids = new LiquidModule();
+                this.liquids = ownedLiquids;
             }
             super.read(read, revision);
-            syncTeamLiquids();
+            syncLiquidsReference();
         }
     }
 }
