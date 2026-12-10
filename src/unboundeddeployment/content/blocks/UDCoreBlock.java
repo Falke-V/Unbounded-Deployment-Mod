@@ -1,6 +1,6 @@
 package unboundeddeployment.content.blocks;
 
-import arc.graphics.g2d.*;
+import arc.graphics.g2d.TextureRegion;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 import mindustry.game.Team;
@@ -19,6 +19,17 @@ public class UDCoreBlock extends CoreBlock {
     public UDCoreBlock(String name) {
         super(name);
         this.hasColor = true;
+    }
+
+    /** Находит первое жидкостное ядро команды (независимо от наличия обычных ядер или coreCentrum). */
+    public static UDCoreBuild findMainLiquidCore(Team team) {
+        if (team == null) return null;
+        for (CoreBuild core : team.cores()) {
+            if (core instanceof UDCoreBuild ud && ud.block.hasLiquids) {
+                return ud;
+            }
+        }
+        return null;
     }
 
     @Override
@@ -57,13 +68,12 @@ public class UDCoreBlock extends CoreBlock {
     }
 
     public class UDCoreBuild extends CoreBuild {
-        // Собственный уникальный модуль главного ядра
         private LiquidModule ownedLiquids;
 
         private LiquidModule resolveMainLiquids() {
             if (!hasLiquids) return null;
-            CoreBuild main = team.core();
-            if (main instanceof UDCoreBuild mainUD && mainUD.block.hasLiquids) {
+            UDCoreBuild mainUD = findMainLiquidCore(team);
+            if (mainUD != null && mainUD != this) {
                 if (mainUD.ownedLiquids == null) {
                     mainUD.ownedLiquids = new LiquidModule();
                 }
@@ -107,23 +117,21 @@ public class UDCoreBlock extends CoreBlock {
 
         @Override
         public void onRemoved() {
-            // 1. Если сносится главное ядро, передаём запас следующему ядру команды
-            CoreBuild nextMain = null;
+            UDCoreBuild nextUD = null;
             for (CoreBuild core : team.cores()) {
-                if (core != this && core instanceof UDCoreBuild && core.block.hasLiquids) {
-                    nextMain = core;
+                if (core != this && core instanceof UDCoreBuild ud && ud.block.hasLiquids) {
+                    nextUD = ud;
                     break;
                 }
             }
-            if (nextMain instanceof UDCoreBuild nextUD && this.liquids != null) {
+            if (nextUD != null && this.liquids != null) {
                 nextUD.ownedLiquids = this.liquids;
                 nextUD.liquids = this.liquids;
             }
 
             super.onRemoved();
 
-            // 2. Обрезаем излишки жидкостей под новый уменьшенный лимит оставшихся ядер
-            if (nextMain instanceof UDCoreBuild nextUD && nextUD.liquids != null) {
+            if (nextUD != null && nextUD.liquids != null) {
                 float newCap = nextUD.getTotalLiquidCapacity();
                 nextUD.liquids.each((liq, amt) -> {
                     if (amt > newCap) {
@@ -160,7 +168,8 @@ public class UDCoreBlock extends CoreBlock {
         @Override
         public void write(Writes write) {
             syncLiquidsReference();
-            if (hasLiquids && team.core() != this) {
+            UDCoreBuild mainUD = findMainLiquidCore(team);
+            if (hasLiquids && mainUD != null && mainUD != this) {
                 LiquidModule prev = this.liquids;
                 emptyLiquids.clear();
                 this.liquids = emptyLiquids;
