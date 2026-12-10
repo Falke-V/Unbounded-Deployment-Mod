@@ -17,8 +17,8 @@ import unboundeddeployment.content.UDBlocks;
 public class UDCoreBlock extends CoreBlock {
     public int schematicLimit = 32;
 
-    // Общий пул жидкостей для каждой команды
     private static final ObjectMap<Team, LiquidModule> teamLiquids = new ObjectMap<>();
+    private static final LiquidModule emptyLiquids = new LiquidModule();
     private static boolean listenerRegistered = false;
 
     public static LiquidModule getTeamLiquids(Team team) {
@@ -76,13 +76,29 @@ public class UDCoreBlock extends CoreBlock {
 
     public class UDCoreBuild extends CoreBuild {
 
-        @Override
-        public Building create(mindustry.world.Block block, Team team) {
-            super.create(block, team);
-            if (hasLiquids) {
-                this.liquids = getTeamLiquids(team);
+        private void syncTeamLiquids() {
+            if (!hasLiquids) return;
+            LiquidModule shared = getTeamLiquids(team);
+            if (this.liquids != shared) {
+                if (this.liquids != null) {
+                    this.liquids.each((liq, amt) -> {
+                        if (amt > 0f) shared.add(liq, amt);
+                    });
+                }
+                this.liquids = shared;
             }
-            return this;
+        }
+
+        @Override
+        public void placed() {
+            super.placed();
+            syncTeamLiquids();
+        }
+
+        @Override
+        public void updateTile() {
+            syncTeamLiquids();
+            super.updateTile();
         }
 
         @Override
@@ -105,11 +121,13 @@ public class UDCoreBlock extends CoreBlock {
 
         @Override
         public boolean acceptLiquid(Building source, Liquid liquid) {
+            syncTeamLiquids();
             return hasLiquids && liquids != null && liquids.get(liquid) < getTotalLiquidCapacity();
         }
 
         @Override
         public void handleLiquid(Building source, Liquid liquid, float amount) {
+            syncTeamLiquids();
             if (liquids != null) {
                 liquids.add(liquid, amount);
             }
@@ -117,34 +135,23 @@ public class UDCoreBlock extends CoreBlock {
 
         @Override
         public void write(Writes write) {
-            // Записываем жидкости только один раз — для главного ядра команды
-            boolean isMainCore = hasLiquids && liquids != null && team.core() == this;
-            write.bool(isMainCore);
-            if (isMainCore) {
-                liquids.write(write);
+            syncTeamLiquids();
+            if (hasLiquids && team.core() != this) {
+                // Для неосновных ядер пишем пустой модуль, чтобы super.write не падал и не дублировал запас
+                LiquidModule prev = this.liquids;
+                emptyLiquids.clear();
+                this.liquids = emptyLiquids;
+                super.write(write);
+                this.liquids = prev;
+            } else {
+                super.write(write);
             }
-            // Временно обнуляем локальную ссылку, чтобы super.write() не дублировал запись
-            LiquidModule prev = this.liquids;
-            this.liquids = null;
-            super.write(write);
-            this.liquids = prev;
         }
 
         @Override
         public void read(Reads read, byte revision) {
-            boolean hasSharedData = read.bool();
-            if (hasSharedData) {
-                LiquidModule shared = getTeamLiquids(team);
-                shared.read(read);
-            }
-            LiquidModule prev = this.liquids;
-            this.liquids = null;
             super.read(read, revision);
-            if (hasLiquids) {
-                this.liquids = getTeamLiquids(team);
-            } else {
-                this.liquids = prev;
-            }
+            syncTeamLiquids();
         }
     }
 }
