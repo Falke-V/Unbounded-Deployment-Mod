@@ -111,6 +111,14 @@ public class LiquidUnloader extends Block {
             return Integer.compare(y.lastUsed, x.lastUsed);
         };
 
+        private float getMaxCapacity(Building b) {
+            if (b instanceof UDCoreBlock.UDCoreBuild udCore) {
+                return udCore.getTotalLiquidCapacity();
+            }
+            return b.block.liquidCapacity;
+        }
+
+
         private boolean isPossibleLiquid(Liquid liquid) {
             boolean hasProvider = false,
             hasReceiver = false,
