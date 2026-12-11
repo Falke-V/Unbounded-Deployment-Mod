@@ -5,6 +5,7 @@ import arc.Events;
 import arc.scene.Element;
 import arc.util.Log;
 import mindustry.Vars;
+import mindustry.core.GameState.State;
 import mindustry.game.EventType.ClientLoadEvent;
 import mindustry.game.EventType.SaveWriteEvent;
 import mindustry.game.EventType.SectorLaunchLoadoutEvent;
@@ -54,7 +55,7 @@ public class Main extends Mod {
             UDSchematicsManager.load();
             Vars.schematics = UDSchematicsManager;
         } catch (Exception e) {
-            Log.err("error: ", e);
+            Log.err("UD error replacing schematics: ", e);
         }
 
         Events.on(ClientLoadEvent.class, e -> {
@@ -70,25 +71,35 @@ public class Main extends Mod {
                     invField.setAccessible(true);
                     invField.set(Vars.control.input, customInv);
                 } catch (Exception ex) {
-                    Log.err("error replacing inv: ", ex);
+                    Log.err("UD error replacing inv: ", ex);
                 }
             }
 
-            // Кэшируем жидкости сразу при открытии карты планеты прямо из сектора
             if (Vars.ui != null && Vars.ui.planet != null) {
                 Vars.ui.planet.shown(this::saveCurrentSectorLiquidCache);
             }
         });
 
-        Events.on(StateChangeEvent.class, e -> saveCurrentSectorLiquidCache());
+        Events.on(StateChangeEvent.class, e -> {
+            saveCurrentSectorLiquidCache();
+            if (e.to == State.menu) {
+                UDCoreBlock.clearTeamLiquids();
+            }
+        });
+
         Events.on(SaveWriteEvent.class, e -> saveCurrentSectorLiquidCache());
 
         Events.on(SectorLaunchLoadoutEvent.class, e -> {
             if (e.from == null || e.loadout == null) return;
 
-            if (!(e.loadout.findCore() instanceof UDCoreBlock targetCore) || !targetCore.hasLiquids) {
+            Block coreBlock = e.loadout.findCore();
+            Log.info("[UD] Launch loadout event: from=@, to=@, core=@",
+                e.from.id, e.to != null ? e.to.id : -1, coreBlock != null ? coreBlock.name : "null");
+
+            if (!(coreBlock instanceof UDCoreBlock targetCore) || !targetCore.hasLiquids) {
                 Core.settings.remove(TRANSIT_KEY);
                 Core.settings.remove(TRANSIT_TARGET_KEY);
+                Core.settings.forceSave();
                 return;
             }
 
@@ -101,6 +112,15 @@ public class Main extends Mod {
                     udCore.syncLiquidsReference();
                     serialized = serializeAndClearModule(udCore.liquids);
                     Core.settings.put(SECTOR_CACHE_PREFIX + e.from.id, "");
+
+                    // Сохраняем текущий сектор на диск, чтобы очищенные жидкости не вернулись при повторном входе
+                    if (Vars.control.saves != null && Vars.control.saves.getCurrent() != null) {
+                        try {
+                            Vars.control.saves.getCurrent().save();
+                        } catch (Exception ex) {
+                            Log.err("[UD] Failed to save source sector after clearing liquids", ex);
+                        }
+                    }
                 }
             } else {
                 // Случай 2: удалённый запуск с карты планеты из другого сектора
@@ -110,6 +130,8 @@ public class Main extends Mod {
                     Core.settings.put(SECTOR_CLEAR_PREFIX + e.from.id, true);
                 }
             }
+
+            Log.info("[UD] Serialized transit liquids: '@'", serialized);
 
             if (!serialized.isEmpty()) {
                 Core.settings.put(TRANSIT_KEY, serialized);
@@ -122,6 +144,7 @@ public class Main extends Mod {
         });
 
         Events.on(WorldLoadEvent.class, e -> {
+            UDCoreBlock.clearTeamLiquids();
             pendingTransitUnload = true;
             transitUnloadTicks = 0;
         });
@@ -137,9 +160,10 @@ public class Main extends Mod {
             transitUnloadTicks++;
             UDCoreBuild udCore = UDCoreBlock.findMainLiquidCore(Vars.player.team());
 
-            // Ждём до 180 тиков (~3 сек), пока ядро высадится на карту
+            // Ждём до 300 тиков (~5 сек), пока ядро завершит посадку на карту
             if (udCore == null || udCore.liquids == null) {
-                if (transitUnloadTicks > 180) {
+                if (transitUnloadTicks > 300) {
+                    Log.info("[UD] Timed out waiting for UDCoreBuild in sector @", currentSector.id);
                     pendingTransitUnload = false;
                 }
                 return;
@@ -153,6 +177,7 @@ public class Main extends Mod {
                 Core.settings.remove(SECTOR_CLEAR_PREFIX + currentSector.id);
                 udCore.liquids.clear();
                 Core.settings.forceSave();
+                Log.info("[UD] Cleared remotely launched liquids from sector @", currentSector.id);
             }
 
             // 2. Выгрузка транзитных жидкостей в целевой сектор
@@ -166,6 +191,7 @@ public class Main extends Mod {
 
                 float maxCap = udCore.getTotalLiquidCapacity();
                 deserializeToModule(data, udCore.liquids, maxCap);
+                Log.info("[UD] Unloaded transit liquids into sector @: '@'", currentSector.id, data);
             }
 
             saveCurrentSectorLiquidCache();
