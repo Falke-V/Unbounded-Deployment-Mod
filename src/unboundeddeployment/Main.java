@@ -82,7 +82,7 @@ public class Main extends Mod {
 
         Events.on(StateChangeEvent.class, e -> {
             saveCurrentSectorLiquidCache();
-            if (e.sector == State.menu) {
+            if (e.to == State.menu) {
                 UDCoreBlock.clearTeamLiquids();
             }
         });
