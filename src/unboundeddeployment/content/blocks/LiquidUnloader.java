@@ -118,7 +118,6 @@ public class LiquidUnloader extends Block {
             return b.block.liquidCapacity;
         }
 
-
         private boolean isPossibleLiquid(Liquid liquid) {
             boolean hasProvider = false,
             hasReceiver = false,
@@ -129,7 +128,7 @@ public class LiquidUnloader extends Block {
                 var pb = pbi[i];
                 var other = pb.building;
 
-                pb.canLoad = pb.notStorage && other.acceptLiquid(this, liquid) && other.liquids != null && other.liquids.get(liquid) < other.block.liquidCapacity - 0.01f;
+                pb.canLoad = pb.notStorage && other.acceptLiquid(this, liquid) && other.liquids != null && other.liquids.get(liquid) < getMaxCapacity(other) - 0.01f;
                 pb.canUnload = other.liquids != null && other.liquids.get(liquid) > 0.01f;
 
                 isDistinct |= (hasProvider && pb.canLoad) || (hasReceiver && pb.canUnload);
@@ -191,7 +190,7 @@ public class LiquidUnloader extends Block {
                 for (int i = 0; i < pbs; i++) {
                     var pb = pbi[i];
                     var other = pb.building;
-                    float maxAccepted = other.block.liquidCapacity;
+                    float maxAccepted = getMaxCapacity(other);
                     pb.loadFactor = maxAccepted <= 0 || other.liquids == null ? 0f : other.liquids.get(liquid) / maxAccepted;
                     pb.lastUsed = (pb.lastUsed + 1) % Integer.MAX_VALUE;
                 }
@@ -231,8 +230,8 @@ public class LiquidUnloader extends Block {
             var from = dumpingFrom.building;
             var to = dumpingTo.building;
 
-            float fromMax = from.block.liquidCapacity;
-            float toMax = to.block.liquidCapacity;
+            float fromMax = getMaxCapacity(from);
+            float toMax = getMaxCapacity(to);
             dumpingFrom.loadFactor = fromMax <= 0 ? 0f : from.liquids.get(liquid) / fromMax;
             dumpingTo.loadFactor = toMax <= 0 ? 0f : to.liquids.get(liquid) / toMax;
 
