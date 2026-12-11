@@ -1,11 +1,13 @@
 package unboundeddeployment.content;
 
+import arc.Core;
 import arc.graphics.Color;
 import arc.util.*;
 import mindustry.ai.types.*;
 import mindustry.entities.*;
 import mindustry.entities.bullet.*;
 import mindustry.entities.pattern.*;
+import mindustry.entities.units.WeaponMount;
 import mindustry.content.*;
 import mindustry.graphics.*;
 import mindustry.gen.*;
@@ -99,7 +101,7 @@ public class UDUnitTypes{
             }});
         }};
         
-                //region core
+        //region core
         omega = new UDUnitType("omega"){{
             controller = u -> u.team.isAI() ? new BuilderAI(false, 400f) : new CommandAI();
             isEnemy = false;
@@ -125,7 +127,7 @@ public class UDUnitTypes{
             hitSize = 11f;
 
             // 1. Ракеты: приоритет врагам, затем лечение зданий в радиусе оружия
-            weapons.add(new Weapon(""){{
+            weapons.add(new Weapon("missile"){{
                 top = false;
                 reload = 20f;
                 x = 2.27f;
@@ -148,7 +150,7 @@ public class UDUnitTypes{
                     homingRange = 60f;
                     homingPower = 0.08f;
                     keepVelocity = false;
-                    splashDamageRadius = 22f;
+                    splashDamageRadius = 20f;
                     splashDamage = 10f;
                     lifetime = 75f;
 
@@ -163,6 +165,11 @@ public class UDUnitTypes{
                     buildingDamageMultiplier = 0.01f;
                 }};
             }
+                @Override
+                public void draw(Unit unit, WeaponMount mount) {
+                    // Не рисуем турель на корпусе юнита, иконка отображается только в меню
+                }
+
                 @Override
                 protected Teamc findTarget(Unit u, float x, float y, float range, boolean air, boolean ground) {
                     float totalRange = range + Math.abs(shootY);
@@ -183,7 +190,7 @@ public class UDUnitTypes{
             });
 
             // 2. Лазер: приоритет врагам, затем лечение зданий в радиусе оружия
-            weapons.add(new Weapon(""){{
+            weapons.add(new Weapon("unbounded-deployment-small-beam-weapon"){{
                 top = false;
                 shake = 1.2f;
                 shootY = 4f;
@@ -215,6 +222,19 @@ public class UDUnitTypes{
                     buildingDamageMultiplier = 0.01f;
                 }};
             }
+                @Override
+                public void load() {
+                    super.load();
+                    if (!region.found()) {
+                        region = Core.atlas.find("laser-beam");
+                    }
+                }
+
+                @Override
+                public void draw(Unit unit, WeaponMount mount) {
+                    // Не рисуем турель на корпусе юнита, иконка отображается только в меню
+                }
+
                 @Override
                 protected Teamc findTarget(Unit u, float x, float y, float range, boolean air, boolean ground) {
                     float totalRange = range + Math.abs(shootY);
@@ -261,7 +281,5 @@ public class UDUnitTypes{
                 }};
             }});
         }};
-
-        
     }
 }
