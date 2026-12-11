@@ -56,7 +56,7 @@ public class UDUnitTypes{
                 shootSound = Sounds.shootAlpha;
                 shootSoundVolume = 0.4f;
 
-                bullet = new LaserBoltBulletType(4.0f, 11){{
+                bullet = new LaserBoltBulletType(4.0f, 18){{
                     scaleKeepVelocity = true;
                     width = 1.5f;
                     height = 5f;
@@ -140,7 +140,7 @@ public class UDUnitTypes{
                 inaccuracy = 3f;
                 shootSound = Sounds.shootMissile;
 
-                bullet = new MissileBulletType(4.0f, 12){{
+                bullet = new MissileBulletType(4.0f, 30){{
                     width = 8f;
                     height = 8f;
                     shrinkY = 0f;
@@ -148,8 +148,8 @@ public class UDUnitTypes{
                     homingRange = 60f;
                     homingPower = 0.08f;
                     keepVelocity = false;
-                    splashDamageRadius = 10f;
-                    splashDamage = 30f;
+                    splashDamageRadius = 22f;
+                    splashDamage = 10f;
                     lifetime = 75f;
 
                     backColor = Pal.heal;
