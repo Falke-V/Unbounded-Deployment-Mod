@@ -94,7 +94,7 @@ public class Main extends Mod {
 
             Block coreBlock = e.loadout.findCore();
             Log.info("[UD] Launch loadout event: from=@, to=@, core=@",
-                e.from.id, e.to != null ? e.to.id : -1, coreBlock != null ? coreBlock.name : "null");
+                e.from.id, e.sector != null ? e.to.id : -1, coreBlock != null ? coreBlock.name : "null");
 
             if (!(coreBlock instanceof UDCoreBlock targetCore) || !targetCore.hasLiquids) {
                 Core.settings.remove(TRANSIT_KEY);
@@ -135,7 +135,7 @@ public class Main extends Mod {
 
             if (!serialized.isEmpty()) {
                 Core.settings.put(TRANSIT_KEY, serialized);
-                Core.settings.put(TRANSIT_TARGET_KEY, e.to != null ? e.to.id : -1);
+                Core.settings.put(TRANSIT_TARGET_KEY, e.sector != null ? e.sector.id : -1);
             } else {
                 Core.settings.remove(TRANSIT_KEY);
                 Core.settings.remove(TRANSIT_TARGET_KEY);
