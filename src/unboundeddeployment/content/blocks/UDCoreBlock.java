@@ -15,6 +15,7 @@ import unboundeddeployment.content.UDBlocks;
 
 public class UDCoreBlock extends CoreBlock {
     public int schematicLimit = 32;
+    public float baseLiquidCapacity = 0f;
 
     private static final ObjectMap<Team, LiquidModule> teamLiquids = new ObjectMap<>();
     private static final LiquidModule emptyLiquids = new LiquidModule();
@@ -31,9 +32,12 @@ public class UDCoreBlock extends CoreBlock {
         return teamLiquids.get(team, LiquidModule::new);
     }
 
-    /** Очищает кэш командных жидкостей при смене/выгрузке мира. */
+    /** Очищает кэш командных жидкостей при смене/выгрузке мира и сбрасывает ёмкость блока. */
     public static void clearTeamLiquids() {
         teamLiquids.clear();
+        if (UDBlocks.coreQuark instanceof UDCoreBlock ud && ud.baseLiquidCapacity > 0f) {
+            ud.liquidCapacity = ud.baseLiquidCapacity;
+        }
     }
 
     /** Находит первое жидкостное ядро команды. */
@@ -73,6 +77,7 @@ public class UDCoreBlock extends CoreBlock {
         if (keepLiquids) {
             hasLiquids = true;
             liquidCapacity = cap;
+            baseLiquidCapacity = cap;
         }
     }
 
@@ -92,6 +97,19 @@ public class UDCoreBlock extends CoreBlock {
             }
         }
 
+        public float getTotalLiquidCapacity() {
+            if (team == null) return baseLiquidCapacity;
+            float total = 0f;
+            for (CoreBuild core : team.cores()) {
+                if (core.block instanceof UDCoreBlock ud && ud.hasLiquids) {
+                    total += ud.baseLiquidCapacity;
+                } else if (core.block.hasLiquids) {
+                    total += core.block.liquidCapacity;
+                }
+            }
+            return total > 0f ? total : baseLiquidCapacity;
+        }
+
         @Override
         public Building create(Block block, Team team) {
             super.create(block, team);
@@ -108,6 +126,12 @@ public class UDCoreBlock extends CoreBlock {
         @Override
         public void updateTile() {
             syncLiquidsReference();
+            if (hasLiquids && team != null) {
+                float total = getTotalLiquidCapacity();
+                if (total > 0f && this.block.liquidCapacity != total) {
+                    this.block.liquidCapacity = total;
+                }
+            }
             super.updateTile();
         }
 
@@ -123,9 +147,17 @@ public class UDCoreBlock extends CoreBlock {
 
             float newCap = 0f;
             for (CoreBuild core : oldTeam.cores()) {
-                if (core != this && core.block.hasLiquids) {
-                    newCap += core.block.liquidCapacity;
+                if (core != this) {
+                    if (core.block instanceof UDCoreBlock ud && ud.hasLiquids) {
+                        newCap += ud.baseLiquidCapacity;
+                    } else if (core.block.hasLiquids) {
+                        newCap += core.block.liquidCapacity;
+                    }
                 }
+            }
+
+            if (this.block instanceof UDCoreBlock ud) {
+                ud.liquidCapacity = newCap > 0f ? newCap : ud.baseLiquidCapacity;
             }
 
             if (newCap <= 0f) {
@@ -138,16 +170,6 @@ public class UDCoreBlock extends CoreBlock {
                     }
                 });
             }
-        }
-
-        public float getTotalLiquidCapacity() {
-            float total = 0f;
-            for (CoreBuild core : team.cores()) {
-                if (core.block.hasLiquids) {
-                    total += core.block.liquidCapacity;
-                }
-            }
-            return total;
         }
 
         @Override
