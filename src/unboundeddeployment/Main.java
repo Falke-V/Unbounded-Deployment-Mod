@@ -82,7 +82,7 @@ public class Main extends Mod {
 
         Events.on(StateChangeEvent.class, e -> {
             saveCurrentSectorLiquidCache();
-            if (e.to == State.menu) {
+            if (e.sector == State.menu) {
                 UDCoreBlock.clearTeamLiquids();
             }
         });
@@ -94,7 +94,7 @@ public class Main extends Mod {
 
             Block coreBlock = e.loadout.findCore();
             Log.info("[UD] Launch loadout event: from=@, to=@, core=@",
-                e.from.id, e.sector != null ? e.to.id : -1, coreBlock != null ? coreBlock.name : "null");
+                e.from.id, e.sector != null ? e.sector.id : -1, coreBlock != null ? coreBlock.name : "null");
 
             if (!(coreBlock instanceof UDCoreBlock targetCore) || !targetCore.hasLiquids) {
                 Core.settings.remove(TRANSIT_KEY);
